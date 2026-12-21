@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <title>Kasir</title>
+  <style>
+    :root {
+      --bg: #eef1ee;
+      --card: #fff;
+      --ink: #17231f;
+      --mute: #5d6b65;
+      --line: #d5dcd8;
+      --green: #1f6f54;
+      --gold: #f2b705;
+      --red: #b3261e
+    }
+
+    @media(prefers-color-scheme:dark) {
+      :root {
+        --bg: #121a17;
+        --card: #1b2622;
+        --ink: #eaf1ed;
+        --mute: #9baba4;
+        --line: #2d3b36;
+        --green: #4fb58f;
+        --gold: #f2b705;
+        --red: #ff8a80
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+    }
+
+    button,
+    input {
+      font: inherit;
+      color: inherit
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    #off {
+      background: var(--red);
+      color: #fff;
+      text-align: center;
+      padding: 8px;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+      z-index: 5
+    }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 16px
+    }
+
+    .login {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin: 0 0 8px;
+      letter-spacing: -.02em
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px
+    }
+
+    input[type=text],
+    input[type=password] {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: var(--card)
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed
+    }
+
+    .err {
+      color: var(--red);
+      font-weight: 600;
+      min-height: 1.4em
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px
+    }
+
+    .top b {
+      font-size: 1.1rem
+    }
+
+    .top small {
+      color: var(--mute);
+      display: block
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .datetime {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--mute);
+      line-height: 1.25
+    }
+
+    .datetime b {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums
+    }
+
+    .link {
+      background: none;
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 12px
+    }
+
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px
+    }
+
+    .cat {
+      flex: none;
+      padding: 8px 14px;
+      border-radius: 99px;
+      border: 2px solid var(--line);
+      background: var(--card)
+    }
+
+    .cat[aria-pressed=true] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink)
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .item {
+      text-align: left;
+      padding: 14px 12px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: var(--card);
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between
+    }
+
+    .item span {
+      color: var(--mute)
+    }
+
+    .item:active {
+      border-color: var(--green)
+    }
+
+    .cart {
+      margin: 16px 0 220px;
+      background: var(--card);
+      border-radius: 12px;
+      border: 2px solid var(--line)
+    }
+
+    .cart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--line)
+    }
+
+    .cart-head h2 {
+      font-size: 1rem;
+      margin: 0;
+      padding: 0;
+      border-bottom: 0
+    }
+
+    .btn-clear-cart {
+      background: none;
+      border: 1px solid var(--red);
+      color: var(--red);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s
+    }
+
+    .btn-clear-cart:active {
+      background: var(--red);
+      color: #fff
+    }
+
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .line:last-child {
+      border: 0
+    }
+
+    .line .n {
+      flex: 1
+    }
+
+    .line .n small {
+      display: block;
+      color: var(--mute)
+    }
+
+    .q {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      border: 2px solid var(--line);
+      background: var(--bg);
+      font-weight: 700
+    }
+
+    .empty {
+      padding: 16px 14px;
+      color: var(--mute)
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 38px 12px 14px;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: var(--card);
+      font-size: 1rem;
+    }
+
+    .search-box input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--line);
+      color: var(--ink);
+      border: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .search-clear:active {
+      transform: translateY(-50%) scale(0.9);
+      background: var(--mute);
+      color: #fff;
+    }
+
+    .bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 3px solid var(--gold);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px))
+    }
+
+    .bar .in {
+      max-width: 528px;
+      margin: 0 auto
+    }
+
+    .tot {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px
+    }
+
+    .tot strong {
+      font-size: 2rem;
+      letter-spacing: -.02em
+    }
+
+    .msg {
+      text-align: center;
+      padding: 10px;
+      font-weight: 700;
+      color: var(--green);
+      min-height: 1.4em
+    }
+
+    .closed {
+      min-height: 70vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center
+    }
+
+    .loading {
+      min-height: 75vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      color: var(--mute)
+    }
+
+    .spinner-lg {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--line);
+      border-radius: 50%;
+      border-top-color: var(--green);
+      animation: spin 0.8s linear infinite
+    }
+
+    .item-count {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      color: var(--mute);
+      margin-bottom: 4px
+    }
+
+    .item-count b {
+      color: var(--ink);
+      font-size: 0.95rem
+    }
+
+    .nav-dock {
+      position: fixed;
+      right: 12px;
+      bottom: calc(235px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 10
+    }
+
+    .nav-dock-btn {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s, border-color 0.15s
+    }
+
+    .nav-dock-btn:active {
+      transform: scale(0.92);
+      border-color: var(--green)
+    }
+
+    .nav-dock-btn span {
+      font-size: 1.15rem;
+      line-height: 1
+    }
+
+    .nav-dock-btn small {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--mute);
+      margin-top: 2px;
+      line-height: 1
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--green);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 99px;
+      min-width: 16px;
+      text-align: center;
+      line-height: 1
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+      backdrop-filter: blur(2px)
+    }
+
+    .modal-backdrop[hidden] {
+      display: none !important
+    }
+
+    .modal-card {
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 24px 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.85);
+        opacity: 0
+      }
+      to {
+        transform: scale(1);
+        opacity: 1
+      }
+    }
+
+    .modal-check {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold
+    }
+
+    .modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.2rem
+    }
+
+    .modal-total {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 20px
+    }
+  </style>
+</head>
+
+<body>
+  <div id="off" hidden role="alert">Tidak ada koneksi internet. Pesanan tidak dapat disimpan.</div>
+
+  <main class="wrap">
+    <section id="vLoading" class="loading" hidden>
+      <div class="spinner-lg"></div>
+      <div>Memuat sistem kasir...</div>
+    </section>
+
+    <section id="vLogin" class="login" hidden>
+      <h1>Kasir</h1>
+      <div><label for="u">Username</label><input id="u" type="text" autocomplete="username" autocapitalize="none"
+          autocorrect="off" spellcheck="false"></div>
+      <div><label for="p">PIN</label><input id="p" type="password" inputmode="numeric" autocomplete="current-password">
+      </div>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="btn" id="loginBtn">Masuk</button>
+    </section>
+
+    <section id="vClosed" class="closed" hidden>
+      <h1>Sistem sedang ditutup</h1>
+      <p>Hubungi pemilik untuk mengaktifkannya kembali.</p>
+      <button class="link" id="retry">Periksa lagi</button>
+    </section>
+
+    <section id="vPos" hidden>
+      <div class="top">
+        <div><b id="shop"></b><small id="who"></small></div>
+        <div class="top-actions">
+          <div class="datetime">
+            <span id="curDate"></span>
+            <b id="curTime"></b>
+          </div>
+          <button class="link" id="logout">Keluar</button>
+        </div>
+      </div>
+      <div class="search-box">
+        <input id="q" type="search" placeholder="Cari menu..." autocomplete="off">
+        <button id="clearSearch" type="button" class="search-clear" hidden aria-label="Hapus pencarian">✕</button>
+      </div>
+      <div class="cats" id="cats"></div>
+      <div class="grid" id="grid"></div>
+      <div class="cart">
+        <div class="cart-head">
+          <h2>Order saat ini</h2>
+          <button type="button" class="btn-clear-cart" id="clearCart" hidden>Kosongkan</button>
+        </div>
+        <div id="lines"></div>
+      </div>
+      <div class="bar">
+        <div class="in">
+          <div class="msg" id="msg" role="status"></div>
+          <div class="item-count">
+            <span>Jumlah Item</span>
+            <b id="itemQty">0 item</b>
+          </div>
+          <div class="tot"><span>Total</span><strong id="total">Rp 0</strong></div>
+          <button class="btn" id="save" disabled>Simpan pesanan</button>
+        </div>
+      </div>
+      <div class="nav-dock" id="navDock">
+        <button type="button" class="nav-dock-btn" id="navTop" title="Ke Atas / Pencarian" aria-label="Ke Atas">
+          <span>🔝</span>
+          <small>Atas</small>
+        </button>
+        <button type="button" class="nav-dock-btn" id="navMenu" title="Daftar Menu" aria-label="Menu">
+          <span>🍽️</span>
+          <small>Menu</small>
+        </button>
+        <button type="button" class="nav-dock-btn" id="navCart" title="Order Saat Ini" aria-label="Order">
+          <span>🛒</span>
+          <small>Order</small>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="modalOrder" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div class="modal-check">✓</div>
+      <h3>Pesanan Berhasil Disimpan</h3>
+      <div class="modal-total" id="modalTotal">Total: Rp 0</div>
+      <button type="button" class="btn" id="modalOk">OK</button>
+    </div>
+  </div>
+
+  <div id="modalLogout" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <div id="logoutPrompt">
+        <div class="modal-check" style="background: var(--red);">🚪</div>
+        <h3>Konfirmasi Keluar</h3>
+        <p style="color: var(--mute); margin: 0 0 20px;">Apakah Anda yakin ingin keluar dari akun kasir ini?</p>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="link" id="cancelLogout" style="flex: 1; padding: 12px; border-radius: 10px; font-weight: 600;">Batal</button>
+          <button type="button" class="btn" id="confirmLogout" style="flex: 1; background: var(--red); padding: 12px; border-radius: 10px;">Keluar</button>
+        </div>
+      </div>
+      <div id="logoutLoading" hidden>
+        <div class="spinner-lg" style="margin: 0 auto 16px;"></div>
+        <h3>Sedang Keluar...</h3>
+        <p style="color: var(--mute); margin: 0;">Logout in progress...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'https://script.google.com/macros/s/AKfycbzeakSZCLP4-CBhSl8YuvlJCVMLTFGmgoq790fMk1t814G1w5MaZpy0P_R16YTGifTBBw/exec'; // the /exec URL from Apps Script
+    const $ = s => document.querySelector(s);
+    const rp = n => 'Rp ' + n.toLocaleString('id-ID');
+    let token = sessionStorage.getItem('t'), menu = [], cart = {}, cat = 'Semua', orderId = null, busy = false, query = '', modalTimer = null;
+
+    function h(tag, props, ...kids) {
+      const e = document.createElement(tag);
+      Object.assign(e, props || {});
+      kids.forEach(k => e.append(k));
+      return e;
+    }
+    function show(id) { ['vLoading', 'vLogin', 'vClosed', 'vPos'].forEach(v => $('#' + v).hidden = v !== id); }
+    const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+
+    async function call(body) {
+      if (!navigator.onLine) throw new Error('offline');
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token }, body)) });
+      return r.json();
+    }
+    function toLogin(msg) {
+      token = null; sessionStorage.removeItem('t'); cart = {}; orderId = null; query = '';
+      if ($('#q')) { $('#q').value = ''; $('#clearSearch').hidden = true; }
+      if ($('#modalOrder')) $('#modalOrder').hidden = true;
+      if ($('#modalLogout')) $('#modalLogout').hidden = true;
+      if ($('#logoutPrompt')) $('#logoutPrompt').hidden = false;
+      if ($('#logoutLoading')) $('#logoutLoading').hidden = true;
+      if (modalTimer) clearTimeout(modalTimer);
+      $('#p').value = ''; $('#loginErr').textContent = msg || ''; show('vLogin');
+    }
+    function online() {
+      const on = navigator.onLine;
+      $('#off').hidden = on; render();
+    }
+    addEventListener('online', online); addEventListener('offline', online);
+
+    const LOGIN_ERR = {
+      bad_login: 'Username atau PIN salah.',
+      locked: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.',
+      not_allowed: 'Anda tidak memiliki jadwal kerja saat ini.',
+      server: 'Terjadi kesalahan pada sistem. Coba lagi.'
+    };
+
+    async function login() {
+      const btn = $('#loginBtn'); $('#loginErr').textContent = ''; btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Memeriksa...';
+      try {
+        token = null;
+        const r = await call({ action: 'login', username: $('#u').value, pin: $('#p').value });
+        if (r.ok) { token = r.token; sessionStorage.setItem('t', token); $('#p').value = ''; await loadMenu(); }
+        else if (r.error === 'closed') show('vClosed');
+        else $('#loginErr').textContent = LOGIN_ERR[r.error] || LOGIN_ERR.server;
+      } catch (e) {
+        $('#loginErr').textContent = navigator.onLine ? 'Tidak dapat terhubung ke server. Coba lagi.' : 'Tidak ada koneksi internet.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    }
+
+    async function loadMenu() {
+      try {
+        const r = await call({ action: 'menu' });
+        if (r.error === 'closed') return show('vClosed');
+        if (!r.ok) return toLogin(r.message || 'Silakan masuk kembali.');
+        menu = r.items;
+        $('#shop').textContent = r.shop; $('#who').textContent = 'Kasir: ' + r.operator;
+        show('vPos'); render();
+      } catch (e) { toLogin('Tidak dapat terhubung ke server. Coba lagi.'); }
+    }
+
+    function total() { return menu.reduce((s, m) => s + (cart[m.name] || 0) * m.price, 0); }
+    function change(name, d) {
+      const q = (cart[name] || 0) + d;
+      if (q <= 0) delete cart[name]; else if (q <= 99) cart[name] = q;
+      $('#msg').textContent = ''; render();
+    }
+
+    function render() {
+      if ($('#vPos').hidden) return;
+      const cats = ['Semua', ...new Set(menu.map(m => m.category))];
+      $('#cats').replaceChildren(...cats.map(c => h('button', { className: 'cat', textContent: c, onclick: () => { cat = c; render(); } }, '')).map((b, i) => (b.setAttribute('aria-pressed', cats[i] === cat), b)));
+      const needle = query.trim().toLowerCase();
+      const filtered = menu.filter(m => (cat === 'Semua' || m.category === cat) && (!needle || m.name.toLowerCase().includes(needle)));
+      if (filtered.length === 0) {
+        $('#grid').replaceChildren(h('div', { className: 'empty', style: 'grid-column: 1 / -1; text-align: center; padding: 24px;', textContent: needle ? 'Tidak ada menu yang sesuai.' : 'Tidak ada menu dalam kategori ini.' }));
+      } else {
+        $('#grid').replaceChildren(...filtered.map(m => h('button', { className: 'item', onclick: () => change(m.name, 1) }, h('b', { textContent: m.name }), h('span', { textContent: rp(m.price) }))));
+      }
+      const names = Object.keys(cart);
+      const totalCount = Object.values(cart).reduce((s, q) => s + q, 0);
+      $('#lines').replaceChildren(...(names.length ? names.map(n => {
+        const m = menu.find(x => x.name === n);
+        return h('div', { className: 'line' },
+          h('div', { className: 'n' }, n, h('small', { textContent: rp(m.price) + ' / item' })),
+          h('button', { className: 'q', textContent: '−', ariaLabel: 'Kurangi satu ' + n, onclick: () => change(n, -1) }),
+          h('b', { textContent: cart[n] }),
+          h('button', { className: 'q', textContent: '+', ariaLabel: 'Tambah satu ' + n, onclick: () => change(n, 1) }));
+      }) : [h('div', { className: 'empty', textContent: 'Ketuk menu untuk menambahkan pesanan.' })]));
+      $('#itemQty').textContent = totalCount + ' item';
+      $('#total').textContent = rp(total());
+      if (busy) {
+        $('#save').innerHTML = '<span class="spinner"></span> Menyimpan...';
+        $('#save').disabled = true;
+      } else {
+        $('#save').textContent = 'Simpan pesanan';
+        $('#save').disabled = !names.length || !navigator.onLine;
+      }
+      if ($('#clearCart')) $('#clearCart').hidden = names.length === 0;
+    }
+
+    async function save() {
+      if (busy) return;
+      busy = true; render();
+      orderId = orderId || uuid();
+      try {
+        const r = await call({ action: 'order', orderId, payment: 'Cash', items: Object.entries(cart).map(([name, qty]) => ({ name, qty })) });
+        if (r.ok) {
+          cart = {};
+          orderId = null;
+          $('#msg').textContent = '';
+          $('#modalTotal').textContent = 'Total: ' + rp(r.total);
+          $('#modalOrder').hidden = false;
+          if (modalTimer) clearTimeout(modalTimer);
+          modalTimer = setTimeout(() => { $('#modalOrder').hidden = true; }, 4000);
+        } else {
+          console.error('Order save rejected by backend:', r);
+          if (r.error === 'closed') show('vClosed');
+          else if (r.error === 'session') toLogin(r.message || 'Silakan masuk kembali.');
+          else if (r.error === 'bad_item') {
+            $('#msg').textContent = 'Daftar menu telah berubah. Memuat ulang menu...';
+            orderId = null;
+            await loadMenu();
+            cart = {};
+          } else {
+            $('#msg').textContent = r.message ? ('Gagal: ' + r.message) : ('Gagal menyimpan (' + (r.error || 'server') + '). Coba lagi.');
+          }
+        }
+      } catch (e) {
+        console.error('Order save request failed:', e);
+        $('#msg').textContent = navigator.onLine ? 'Gagal menyimpan. Coba lagi.' : 'Gagal menyimpan. Tidak ada koneksi internet.';
+      } finally {
+        busy = false; render();
+      }
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const dEl = $('#curDate'), tEl = $('#curTime');
+      if (dEl && tEl) {
+        dEl.textContent = now.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+        tEl.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }).replace(/\./g, ':');
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    $('#loginBtn').onclick = login;
+    $('#p').onkeydown = e => { if (e.key === 'Enter') login(); };
+    $('#save').onclick = save;
+    $('#retry').onclick = () => { if (token) { show('vLoading'); loadMenu(); } else { toLogin(); } };
+    $('#logout').onclick = () => {
+      $('#logoutPrompt').hidden = false;
+      $('#logoutLoading').hidden = true;
+      $('#modalLogout').hidden = false;
+    };
+    $('#cancelLogout').onclick = () => { $('#modalLogout').hidden = true; };
+    $('#modalLogout').onclick = e => {
+      if (e.target === $('#modalLogout') && $('#logoutLoading').hidden) {
+        $('#modalLogout').hidden = true;
+      }
+    };
+    $('#confirmLogout').onclick = async () => {
+      $('#logoutPrompt').hidden = true;
+      $('#logoutLoading').hidden = false;
+      try { await call({ action: 'logout' }); } catch (e) { }
+      toLogin();
+    };
+    $('#modalOk').onclick = () => { if (modalTimer) clearTimeout(modalTimer); $('#modalOrder').hidden = true; };
+    $('#modalOrder').onclick = e => { if (e.target === $('#modalOrder')) { if (modalTimer) clearTimeout(modalTimer); $('#modalOrder').hidden = true; } };
+    $('#clearCart').onclick = () => {
+      if (Object.keys(cart).length === 0) return;
+      if (confirm('Kosongkan semua pesanan saat ini?')) {
+        cart = {};
+        orderId = null;
+        render();
+      }
+    };
+    $('#navTop').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+    $('#navMenu').onclick = () => {
+      const el = $('#cats');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    $('#navCart').onclick = () => {
+      const el = $('.cart');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    $('#q').oninput = e => {
+      query = e.target.value;
+      $('#clearSearch').hidden = !query;
+      render();
+    };
+    $('#clearSearch').onpointerdown = e => e.preventDefault();
+    $('#clearSearch').onclick = () => {
+      $('#q').value = '';
+      query = '';
+      $('#clearSearch').hidden = true;
+      $('#q').focus();
+      render();
+    };
+    $('#q').onkeydown = e => {
+      if (e.key === 'Escape') {
+        $('#q').value = '';
+        query = '';
+        $('#clearSearch').hidden = true;
+        render();
+      }
+    };
+    online();
+    if (token) {
+      show('vLoading');
+      loadMenu();
+    } else {
+      show('vLogin');
+    }
+  </script>
+</body>
+
+</html>
