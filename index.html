@@ -711,7 +711,13 @@
     async function call(body) {
       if (!navigator.onLine) throw new Error('offline');
       const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ token }, body)) });
-      return r.json();
+      const text = await r.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        console.error('Invalid JSON response from backend:', { action: body.action, status: r.status, url: r.url, preview: text.slice(0, 200) });
+        throw e;
+      }
     }
     function toLogin(msg) {
       token = null; sessionStorage.removeItem('t'); cart = {}; orderId = null; query = '';
@@ -743,9 +749,13 @@
         token = null;
         const r = await call({ action: 'login', username: $('#u').value, pin: $('#p').value });
         if (r.ok) { token = r.token; sessionStorage.setItem('t', token); $('#p').value = ''; await loadMenu(); }
-        else if (r.error === 'closed') show('vClosed');
-        else $('#loginErr').textContent = LOGIN_ERR[r.error] || LOGIN_ERR.server;
+        else {
+          console.error('Login rejected by backend:', r);
+          if (r.error === 'closed') show('vClosed');
+          else $('#loginErr').textContent = LOGIN_ERR[r.error] || LOGIN_ERR.server;
+        }
       } catch (e) {
+        console.error('Login request failed:', e);
         $('#loginErr').textContent = navigator.onLine ? 'Tidak dapat terhubung ke server. Coba lagi.' : 'Tidak ada koneksi internet.';
       } finally {
         btn.disabled = false;
@@ -756,15 +766,18 @@
     async function loadMenu() {
       try {
         const r = await call({ action: 'menu' });
-        if (r.error === 'closed') return show('vClosed');
-        if (!r.ok) return toLogin(r.message || 'Silakan masuk kembali.');
+        if (r.error === 'closed') { console.warn('System is closed:', r); return show('vClosed'); }
+        if (!r.ok) { console.error('Load menu rejected by backend:', r); return toLogin(r.message || 'Silakan masuk kembali.'); }
         menu = r.items;
         const store = String(r.store || '').trim();
         const storeLabel = store ? (/^(store|toko|cabang)\b/i.test(store) ? store : 'Store ' + store) : '';
         $('#shop').textContent = r.shop;
         $('#who').textContent = 'Kasir: ' + r.operator + (storeLabel ? ' • ' + storeLabel : '');
         show('vPos'); render();
-      } catch (e) { toLogin('Tidak dapat terhubung ke server. Coba lagi.'); }
+      } catch (e) {
+        console.error('Load menu request failed:', e);
+        toLogin('Tidak dapat terhubung ke server. Coba lagi.');
+      }
     }
 
     function total() { return menu.reduce((s, m) => s + (cart[m.name] || 0) * m.price, 0); }
