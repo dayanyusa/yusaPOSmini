@@ -7,7 +7,9 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'">
+  <link rel="icon" type="image/png" href="./image%20728.png">
+  <link rel="apple-touch-icon" href="./image%20728.png">
   <title>Kasir</title>
   <style>
     :root {
@@ -88,6 +90,19 @@
       flex-direction: column;
       justify-content: center;
       gap: 12px
+    }
+
+    .login-head {
+      text-align: center;
+      margin-bottom: 4px
+    }
+
+    .login-logo {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 8px
     }
 
     h1 {
@@ -580,7 +595,10 @@
     </section>
 
     <section id="vLogin" class="login" hidden>
-      <h1>Kasir</h1>
+      <div class="login-head">
+        <img src="./image%20728.png" alt="Yusa POS" class="login-logo">
+        <h1>Kasir</h1>
+      </div>
       <div><label for="u">Username</label><input id="u" type="text" autocomplete="username" autocapitalize="none"
           autocorrect="off" spellcheck="false"></div>
       <div><label for="p">PIN</label><input id="p" type="password" inputmode="numeric" autocomplete="current-password">
@@ -741,7 +759,10 @@
         if (r.error === 'closed') return show('vClosed');
         if (!r.ok) return toLogin(r.message || 'Silakan masuk kembali.');
         menu = r.items;
-        $('#shop').textContent = r.shop; $('#who').textContent = 'Kasir: ' + r.operator;
+        const store = String(r.store || '').trim();
+        const storeLabel = store ? (/^(store|toko|cabang)\b/i.test(store) ? store : 'Store ' + store) : '';
+        $('#shop').textContent = r.shop;
+        $('#who').textContent = 'Kasir: ' + r.operator + (storeLabel ? ' • ' + storeLabel : '');
         show('vPos'); render();
       } catch (e) { toLogin('Tidak dapat terhubung ke server. Coba lagi.'); }
     }
